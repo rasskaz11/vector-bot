@@ -6,6 +6,7 @@ class Config:
         self.channel_id = os.environ['CHANNEL_ID']
         self.groq_api_key = os.environ.get('GROQ_API_KEY', '')
         self.pexels_api_key = os.environ.get('PEXELS_API_KEY', '')
+        self.admin_telegram_id = os.environ.get('ADMIN_TELEGRAM_ID', '')
 
         self.rss_feeds = [
             'https://habr.com/ru/rss/hub/ai/',
