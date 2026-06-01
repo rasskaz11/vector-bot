@@ -18,6 +18,7 @@ from src.config import Config
 from src.content_engine import ContentEngine
 from src.news_parser import NewsParser
 from src.poster import TelegramPoster
+from src.scheduler import Scheduler
 
 logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -29,6 +30,7 @@ config = Config()
 poster = TelegramPoster(config)
 engine = ContentEngine(config)
 news_parser = NewsParser(config)
+scheduler = Scheduler(poster)
 
 AUTHORIZED_USERS = []
 if config.admin_telegram_id:
@@ -62,6 +64,9 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         '/tool — обзор AI-инструмента\n'
         '/engage — пост для обсуждения\n'
         '/post <текст> — опубликовать свой текст\n'
+        '/schedule 15:00 news — запланировать пост\n'
+        '/scheduled — список запланированного\n'
+        '/cancel <id> — отменить\n'
         '/help — все команды'
     )
     await update.message.reply_text(text)
@@ -76,7 +81,11 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         '/engage — вовлекающий пост для обсуждения\n'
         '/post <текст> — опубликовать свой текст в канал\n'
         '/status — статус бота\n'
-        '/help — это сообщение'
+        '/schedule ЧЧ:ММ <тип> — запланировать пост\n'
+        '/scheduled — список запланированных постов\n'
+        '/cancel <id> — отменить запланированный пост\n'
+        '/help — это сообщение\n\n'
+        'Типы: news, tool, engage или свой текст'
     )
     await update.message.reply_text(text)
 
@@ -290,6 +299,89 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
 
+async def schedule_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_authorized(update.effective_user.id):
+        return
+
+    args = context.args
+    if len(args) < 2:
+        await update.message.reply_text(
+            '❌ Формат: /schedule ЧЧ:ММ <тип>\n\n'
+            'Примеры:\n'
+            '/schedule 15:00 news — новость в 15:00\n'
+            '/schedule 10:30 tool — обзор инструмента\n'
+            '/schedule 18:00 engage — пост для обсуждения\n'
+            '/schedule 12:00 Привет мир! — свой текст'
+        )
+        return
+
+    time_str = args[0]
+    if ':' not in time_str:
+        await update.message.reply_text('❌ Укажи время в формате ЧЧ:ММ')
+        return
+
+    hour_str, minute_str = time_str.split(':')
+    if not (hour_str.isdigit() and minute_str.isdigit()):
+        await update.message.reply_text('❌ ЧЧ и ММ должны быть числами')
+        return
+
+    hour, minute = int(hour_str), int(minute_str)
+    if not (0 <= hour <= 23 and 0 <= minute <= 59):
+        await update.message.reply_text('❌ Время должно быть от 00:00 до 23:59')
+        return
+
+    post_type = args[1]
+    valid_types = {'news', 'tool', 'engage'}
+    if post_type in valid_types:
+        text = None
+    else:
+        post_type = 'custom'
+        text = ' '.join(args[1:])
+
+    post_id = scheduler.add(hour, minute, post_type, text)
+
+    type_names = {'news': 'новость', 'tool': 'обзор инструмента', 'engage': 'пост для обсуждения', 'custom': 'текст'}
+    await update.message.reply_text(
+        f'✅ Запланировано!\n'
+        f'🕐 {hour:02d}:{minute:02d}\n'
+        f'📋 {type_names.get(post_type, post_type)}\n'
+        f'🆔 ID: {post_id}'
+    )
+
+
+async def scheduled_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_authorized(update.effective_user.id):
+        return
+
+    posts = scheduler.list_scheduled()
+    if not posts:
+        await update.message.reply_text('📭 Нет запланированных постов.')
+        return
+
+    type_names = {'news': 'новость', 'tool': 'инструмент', 'engage': 'обсуждение', 'custom': 'текст'}
+    lines = ['📋 Запланированные посты:\n']
+    for p in posts:
+        ptype = type_names.get(p['type'], p['type'])
+        extra = f' — {p["text"][:40]}' if p.get('text') else ''
+        lines.append(f'• {p["hour"]:02d}:{p["minute"]:02d} ({ptype}){extra}  [/{p["id"]}]')
+    await update.message.reply_text('\n'.join(lines))
+
+
+async def cancel_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_authorized(update.effective_user.id):
+        return
+
+    args = context.args
+    if not args:
+        await update.message.reply_text('❌ Укажи ID поста.\n/scheduled — посмотреть ID')
+        return
+
+    if scheduler.remove(args[0]):
+        await update.message.reply_text(f'✅ Пост {args[0]} отменён.')
+    else:
+        await update.message.reply_text(f'❌ Пост {args[0]} не найден.')
+
+
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update.effective_user.id):
         return
@@ -333,11 +425,15 @@ def main():
     app.add_handler(CommandHandler('tool', tool_command))
     app.add_handler(CommandHandler('engage', engage_command))
     app.add_handler(CommandHandler('post', post_text_command))
+    app.add_handler(CommandHandler('schedule', schedule_command))
+    app.add_handler(CommandHandler('scheduled', scheduled_command))
+    app.add_handler(CommandHandler('cancel', cancel_command))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
     app.add_handler(CallbackQueryHandler(button_handler))
 
     app.add_error_handler(error_handler)
 
+    scheduler.start(engine, news_parser)
     logger.info('Bot started. Press Ctrl+C to stop.')
     app.run_polling(allowed_updates=Update.ALL_TYPES)
 
