@@ -1,0 +1,24 @@
+name: Marathon (6 posts every 2h)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  part1:
+    runs-on: ubuntu-latest
+    outputs:
+      status: ${{ steps.run.outcome }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Post 1-3
+        id: run
+        run: python main.py --type marathon
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}

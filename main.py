@@ -1,6 +1,7 @@
 import argparse
 import sys
 import os
+import time
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -12,7 +13,9 @@ from src.config import Config
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--type', required=True, choices=['morning', 'afternoon', 'evening', 'intro'])
+    parser.add_argument('--type', required=True,
+                        choices=['morning', 'afternoon', 'evening', 'intro', 'starter', 'marathon'])
+    parser.add_argument('--index', type=int, default=0)
     args = parser.parse_args()
 
     config = Config()
@@ -21,6 +24,17 @@ def main():
     if args.type == 'intro':
         post, image_tag = _intro_post()
         poster.send(post, image_tag)
+        return
+
+    if args.type == 'starter':
+        posts = _starter_posts()
+        if 0 <= args.index < len(posts):
+            text, image_tag = posts[args.index]
+            poster.send(text, image_tag)
+        return
+
+    if args.type == 'marathon':
+        _marathon(poster, config)
         return
 
     if args.type == 'morning':
@@ -60,6 +74,94 @@ def _intro_post():
         '#Vector #AI #старт'
     )
     return text, 'artificial intelligence future'
+
+
+def _starter_posts():
+    return [
+        (
+            '🚀 Привет! Это Vector.\n\n'
+            'Тут мы разбираемся в нейросетях простым языком.\n'
+            'Никакой зауми — только понятные объяснения.\n\n'
+            'Каждый день:\n'
+            '🤖 Новости — без сложных терминов\n'
+            '🛠 Инструменты — что попробовать бесплатно\n'
+            '💬 Обсуждения — делимся опытом\n\n'
+            'Подписывайся — будет интересно 🔥\n\n'
+            '#Vector #AI #старт',
+            'artificial intelligence future'
+        ),
+        (
+            '🧠 Что такое нейросеть простыми словами?\n\n'
+            'Представь: ты показываешь ребёнку 100 фото кошек.\n'
+            'Потом он видит новую — и говорит «это кошка».\n\n'
+            'Нейросеть работает так же.\n'
+            'Только она может перебрать миллион примеров за секунду.\n\n'
+            'Всё просто 🤝\n\n'
+            '#AI #обучение #новичкам',
+            'neural network brain'
+        ),
+        (
+            '🆓 3 нейросети, которые можно попробовать бесплатно:\n\n'
+            '1️⃣ DeepSeek — отвечает на вопросы, пишет тексты\n'
+            '   👉 chat.deepseek.com\n\n'
+            '2️⃣ Leonardo AI — рисует картинки по описанию\n'
+            '   👉 leonardo.ai\n\n'
+            '3️⃣ Suno — создаёт музыку из текста\n'
+            '   👉 suno.com\n\n'
+            'Никакой карты — просто зашёл и пользуешься 🔥\n\n'
+            '#AI #инструменты #бесплатно',
+            'free technology'
+        ),
+        (
+            '🤖 Ты уже пользуешься AI, даже не замечая:\n\n'
+            '📸 Google Фото — сам распознаёт лица\n'
+            '🎵 Spotify — подбирает музыку под твой вкус\n'
+            '🗣 Перевод в браузере — работает на нейросетях\n'
+            '📧 Автоответы в Gmail — тоже AI\n\n'
+            'Нейросети уже вокруг нас. Пора разобраться! 👇\n\n'
+            '#AI #факты',
+            'technology everyday life'
+        ),
+        (
+            '💬 Опрос для новичков:\n\n'
+            'Какую нейросеть хочешь попробовать в первую очередь?\n\n'
+            '1️⃣ ChatGPT — универсальный помощник\n'
+            '2️⃣ Midjourney — генератор картинок\n'
+            '3️⃣ Suno — создание музыки\n'
+            '4️⃣ DeepSeek — бесплатный аналог GPT\n'
+            '5️⃣ Другое (напишу в комментариях)\n\n'
+            'Пиши номер в комментариях! 👇\n\n'
+            '#AI #опрос #обсуждение',
+            'discussion question'
+        ),
+        (
+            '🔥 Что умеет ChatGPT бесплатно?\n\n'
+            'ChatGPT — самая популярная нейросеть в мире.\n'
+            'Вот что она может:\n\n'
+            '✅ Написать пост или письмо\n'
+            '✅ Объяснить сложное простыми словами\n'
+            '✅ Перевести текст на любой язык\n'
+            '✅ Придумать идеи для контента\n\n'
+            'Попробуй: chatgpt.com\n'
+            'Бесплатной версии хватает за глаза 👀\n\n'
+            '#AI #ChatGPT #инструменты',
+            'chatgpt artificial intelligence'
+        ),
+    ]
+
+
+def _marathon(poster, config):
+    posts = _starter_posts()
+
+    for i, (text, image_tag) in enumerate(posts):
+        if i > 0:
+            print(f'⏳ Жду 2 часа перед постом {i+1}...')
+            time.sleep(7200)
+        print(f'📝 Пост {i+1}/{len(posts)}...')
+        poster.send(text, image_tag)
+        print(f'✅ Пост {i+1} отправлен')
+
+    print('🎉 Все посты опубликованы!')
 
 
 if __name__ == '__main__':
