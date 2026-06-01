@@ -72,6 +72,9 @@ TYPE_NAMES = {
     'tool': 'обзор инструмента',
     'engage': 'обсуждение',
     'custom': 'текст',
+    'fact': 'интересный факт',
+    'story': 'история из жизни',
+    'myth': 'развенчание мифа',
 }
 
 
@@ -85,7 +88,7 @@ def make_keyboard(post_type, news_hash=None):
         InlineKeyboardButton('📅 Запланировать', callback_data=f'schedule_{post_type}'),
         InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
     ]
-    if post_type in ('tool', 'engage'):
+    if post_type in ('tool', 'engage', 'fact', 'story', 'myth'):
         buttons.append(InlineKeyboardButton('🔄 Обновить', callback_data=f'retry_{post_type}'))
 
     return InlineKeyboardMarkup([buttons])
@@ -104,38 +107,43 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = (
-        '🚀 Привет! Я бот канала Vector.\n\n'
+        '\U0001f680 Привет! Я бот канала Vector.\n\n'
         'Я помогаю создавать посты про нейросети '
         'и публиковать их в канале.\n\n'
         'Команды:\n'
-        '/news — пост из свежих новостей AI\n'
-        '/tool — обзор AI-инструмента\n'
-        '/engage — пост для обсуждения\n'
-        '/post <текст> — опубликовать свой текст\n'
-        '/schedule — запланировать пост\n'
-        '/scheduled — список запланированного\n'
-        '/cancel <id> — отменить\n'
-        '/help — все команды'
+        '/news \u2014 новость из мира AI\n'
+        '/tool \u2014 обзор редкой нейросети\n'
+        '/fact \u2014 интересный факт\n'
+        '/story \u2014 история из жизни\n'
+        '/myth \u2014 развенчание мифа\n'
+        '/engage \u2014 пост для обсуждения\n'
+        '/post <текст> \u2014 свой текст\n'
+        '/schedule \u2014 запланировать пост\n'
+        '/scheduled \u2014 список запланированного\n'
+        '/cancel <id> \u2014 отменить\n'
+        '/help \u2014 все команды'
     )
     await update.message.reply_text(text)
 
 
 async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = (
-        '📋 Все команды:\n\n'
-        '/start — приветствие\n'
-        '/news — сгенерировать пост из новостей RSS\n'
-        '/tool — обзор случайного AI-инструмента\n'
-        '/engage — вовлекающий пост для обсуждения\n'
-        '/post <текст> — опубликовать свой текст в канал\n'
-        '/status — статус бота\n'
-        '/schedule <время> <тип> — запланировать пост\n'
-        '   Примеры: /schedule 15:00 news\n'
-        '            /schedule 18.04 10:30 tool\n'
-        '/scheduled — список запланированных постов\n'
-        '/cancel <id> — отменить запланированный пост\n'
-        '/help — это сообщение\n\n'
-        'Типы: news, tool, engage или свой текст'
+        '\U0001f4cb Все команды:\n\n'
+        '/start \u2014 приветствие\n'
+        '/news \u2014 пост из свежих новостей AI\n'
+        '/tool \u2014 обзор редкого AI-инструмента\n'
+        '/fact \u2014 необычный факт об AI\n'
+        '/story \u2014 реальная история применения AI\n'
+        '/myth \u2014 развенчиваем мифы об AI\n'
+        '/engage \u2014 пост для обсуждения\n'
+        '/post <текст> \u2014 опубликовать свой текст\n'
+        '/status \u2014 статус бота\n'
+        '/schedule <время> <тип> \u2014 запланировать\n'
+        '   /schedule 15:00 news\n'
+        '   /schedule 18.04 10:30 tool\n'
+        '/scheduled \u2014 список запланированных\n'
+        '/cancel <id> \u2014 отменить пост\n\n'
+        'Типы: news, tool, fact, story, myth, engage или свой текст'
     )
     await update.message.reply_text(text)
 
@@ -222,6 +230,63 @@ async def engage_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data['pending_image_tag'] = image_tag
 
 
+async def fact_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_authorized(update.effective_user.id):
+        return
+
+    msg = await update.message.reply_text('\U0001f4a1 Ищу интересный факт...')
+
+    post, image_tag = engine.generate_fact_post()
+    preview = post[:200] + '...' if len(post) > 200 else post
+
+    await msg.edit_text(
+        f'\U0001f4a1 Интересный факт:\n\n{preview}\n\n'
+        f'Что делаем?',
+        reply_markup=make_keyboard('fact'),
+    )
+
+    context.user_data['pending_post'] = post
+    context.user_data['pending_image_tag'] = image_tag
+
+
+async def story_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_authorized(update.effective_user.id):
+        return
+
+    msg = await update.message.reply_text('\U0001f4dc Ищу реальную историю...')
+
+    post, image_tag = engine.generate_story_post()
+    preview = post[:200] + '...' if len(post) > 200 else post
+
+    await msg.edit_text(
+        f'\U0001f4dc История из жизни:\n\n{preview}\n\n'
+        f'Что делаем?',
+        reply_markup=make_keyboard('story'),
+    )
+
+    context.user_data['pending_post'] = post
+    context.user_data['pending_image_tag'] = image_tag
+
+
+async def myth_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    if not is_authorized(update.effective_user.id):
+        return
+
+    msg = await update.message.reply_text('\U0001f3ad Развенчиваю миф...')
+
+    post, image_tag = engine.generate_myth_post()
+    preview = post[:200] + '...' if len(post) > 200 else post
+
+    await msg.edit_text(
+        f'\U0001f3ad Миф об AI:\n\n{preview}\n\n'
+        f'Что делаем?',
+        reply_markup=make_keyboard('myth'),
+    )
+
+    context.user_data['pending_post'] = post
+    context.user_data['pending_image_tag'] = image_tag
+
+
 async def post_text_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_authorized(update.effective_user.id):
         return
@@ -263,6 +328,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             post, image_tag = engine.generate_tool_review()
         elif post_type == 'engage':
             post, image_tag = engine.generate_engagement_post()
+        elif post_type == 'fact':
+            post, image_tag = engine.generate_fact_post()
+        elif post_type == 'story':
+            post, image_tag = engine.generate_story_post()
+        elif post_type == 'myth':
+            post, image_tag = engine.generate_myth_post()
         else:
             await query.edit_message_text('❌ Ошибка.')
             return
@@ -345,7 +416,7 @@ async def schedule_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     day, month, hour, minute = parsed
 
     post_type = args[1]
-    valid_types = {'news', 'tool', 'engage'}
+    valid_types = {'news', 'tool', 'engage', 'fact', 'story', 'myth'}
     if post_type in valid_types:
         text = None
     else:
@@ -481,6 +552,9 @@ def main():
     app.add_handler(CommandHandler('news', news_command))
     app.add_handler(CommandHandler('tool', tool_command))
     app.add_handler(CommandHandler('engage', engage_command))
+    app.add_handler(CommandHandler('fact', fact_command))
+    app.add_handler(CommandHandler('story', story_command))
+    app.add_handler(CommandHandler('myth', myth_command))
     app.add_handler(CommandHandler('post', post_text_command))
     app.add_handler(CommandHandler('schedule', schedule_command))
     app.add_handler(CommandHandler('scheduled', scheduled_command))

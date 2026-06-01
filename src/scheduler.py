@@ -138,6 +138,15 @@ class Scheduler:
         elif post_type == 'engage':
             content, image_tag = self._engine.generate_engagement_post()
             self.poster.send(content, image_tag)
+        elif post_type == 'fact':
+            content, image_tag = self._engine.generate_fact_post()
+            self.poster.send(content, image_tag)
+        elif post_type == 'story':
+            content, image_tag = self._engine.generate_story_post()
+            self.poster.send(content, image_tag)
+        elif post_type == 'myth':
+            content, image_tag = self._engine.generate_myth_post()
+            self.poster.send(content, image_tag)
         elif post_type == 'custom' and text:
             self.poster.send(text, 'custom text')
         else:

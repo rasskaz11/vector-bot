@@ -1,6 +1,7 @@
 import requests
 import time
 import random
+import re
 
 class TelegramPoster:
     def __init__(self, config):
@@ -52,11 +53,10 @@ class TelegramPoster:
 
     def _send_with_image(self, text, image_url):
         url = f'{self.api_url}/sendPhoto'
-        caption = text[:1024]
         payload = {
             'chat_id': self.channel_id,
             'photo': image_url,
-            'caption': caption,
+            'caption': text[:1024],
             'parse_mode': 'HTML',
         }
         for attempt in range(3):
@@ -79,10 +79,15 @@ class TelegramPoster:
     def send(self, text, image_query=None):
         if not text:
             return False
-
+        text = self._format(text)
         if image_query:
             image_url = self._fetch_image(image_query)
             if image_url:
                 return self._send_with_image(text, image_url)
-
         return self._send_text(text)
+
+    def _format(self, text):
+        text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
+        text = re.sub(r'\*(.+?)\*', r'<i>\1</i>', text)
+        text = re.sub(r'__(.+?)__', r'<u>\1</u>', text)
+        return text
