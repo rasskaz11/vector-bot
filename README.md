@@ -1,0 +1,70 @@
+# Vector — Telegram канал про AI и нейросети
+
+Автоматический бот для публикации контента в Telegram-канале.
+
+## Как настроить
+
+### 1. Подготовка аккаунтов
+
+1. **Telegram канал** — создай канал `@the_vector_ai`
+2. **Telegram бот** — напиши @BotFather → `/newbot` → получи токен
+3. **DeepSeek API** — зарегистрируйся на platform.deepseek.com → создай API key (бесплатно)
+4. **GitHub** — создай аккаунт на github.com если нет
+
+### 2. Добавить бота в канал
+
+- Зайди в настройки канала → Администраторы → Добавить
+- Найди своего бота по username
+- Выдай права: публикация сообщений
+
+### 3. Настройка репозитория
+
+```bash
+git init
+git add .
+git commit -m "initial commit"
+git remote add origin https://github.com/твой-юзер/vector-bot.git
+git push -u origin main
+```
+
+### 4. Secrets в GitHub
+
+Зайди в Settings → Secrets and variables → Actions → New secret:
+
+| Secret | Значение |
+|---|---|
+| `TELEGRAM_TOKEN` | токен бота от @BotFather |
+| `CHANNEL_ID` | `@the_vector_ai` |
+| `DEEPSEEK_API_KEY` | ключ от platform.deepseek.com |
+
+### 5. Проверка
+
+В GitHub Actions вручную запусти любой workflow (Morning/Afternoon/Evening) — пост должен уйти в канал.
+
+## Расписание (МСК)
+
+- **09:00** — новость дня
+- **14:00** — обзор AI-инструмента
+- **20:00** — вовлекающий пост / обсуждение
+
+## Структура проекта
+
+```
+vector-bot/
+├── .github/workflows/
+│   ├── morning.yml
+│   ├── afternoon.yml
+│   └── evening.yml
+├── src/
+│   ├── config.py
+│   ├── news_parser.py
+│   ├── content_engine.py
+│   └── poster.py
+├── data/
+│   ├── posted_news.json
+│   ├── used_tools.json
+│   └── used_engagement.json
+├── main.py
+├── requirements.txt
+└── .env.example
+```
