@@ -53,42 +53,55 @@ class ContentEngine:
             print(f'Groq API error: {e}')
             return None
 
+    def _source_name(self, url):
+        if 'habr.com' in url:
+            return '«Хабр»'
+        if 'vc.ru' in url:
+            return '«VC.ru»'
+        if 'reddit.com' in url:
+            return '«Reddit»'
+        return 'иностранное издание'
+
     def generate_news_post(self, news_item):
+        source = self._source_name(news_item['link'])
         system_prompt = (
             'Ты — автор Telegram-канала «Vector» про нейросети и AI.\n'
             'Твой стиль: дружелюбный эксперт, который объясняет сложное простыми словами.\n'
-            'Правила:\n'
-            '- Начинай с интриги или вопроса, который цепляет\n'
+            f'Правила:\n'
+            f'- Начинай пост с фразы вроде «Как пишет {source}» или «По информации {source}»\n'
             '- Рассказывай через примеры из жизни, а не сухие факты\n'
             '- Показывай, почему это важно лично для читателя\n'
             '- Короткие абзацы (1-3 предложения), энергично\n'
             '- Эмодзи — обязательно, но к месту\n'
             '- Тон: «Вау, это реально круто!» а не «ну, есть такая технология»\n'
             '- Закончи выводом или вопросом, чтобы захотелось обсудить\n'
-            '- Без канцелярита, без «данная технология», без «в настоящее время»'
+            '- Не добавляй ссылку в конце — источник уже указан в начале'
         )
         user_prompt = (
             f'Напиши вирусный Telegram-пост на основе этой новости:\n'
+            f'Источник: {source}\n'
             f'Заголовок: {news_item["title"]}\n'
             f'Детали: {news_item["summary"]}\n\n'
+            f'Обязательно начни с фразы: «Как пишет {source}»\n\n'
             f'Структура:\n'
-            f'1. Крючок — первая фраза, которая заставляет читать дальше\n'
+            f'1. Первая фраза — ссылка на источник\n'
             f'2. Суть — объяснение простыми словами (2-3 предложения)\n'
-            f'3. Для чего это мне — практическая польза для обычного человека\n'
-            f'4. Эмодзи в начале строки\n'
-            f'Хештеги: #AI #новости'
+            f'3. Для чего это мне — практическая польза\n'
+            f'4. Эмодзи в начале строк\n'
+            f'Без ссылок в конце. Хештеги: #AI #новости'
         )
         post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = self._fallback_news_post(news_item)
-        return f'📰 Новость дня\n\n{post}\n\n🔗 {news_item["link"]}', 'artificial intelligence technology'
+        return f'{post}', 'artificial intelligence technology'
 
     def _fallback_news_post(self, news_item):
+        source = self._source_name(news_item['link'])
         return (
-            f'📰 Новость дня\n\n'
+            f'Как пишет {source}…\n\n'
             f'{news_item["title"]}\n\n'
             f'{news_item["summary"][:250]}\n\n'
-            f'Это меняет правила игры. Следи за новостями, чтобы не отстать! 🚀\n\n'
+            f'Это меняет правила игры 🔥\n\n'
             f'#AI #новости'
         )
 
