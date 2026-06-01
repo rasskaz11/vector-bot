@@ -56,63 +56,57 @@ class ContentEngine:
     def generate_news_post(self, news_item):
         system_prompt = (
             'Ты — автор Telegram-канала «Vector» про нейросети и AI. '
-            'Аудитория — русскоязычные пользователи. '
-            'Стиль: полезный, живой, без зауми. Используй 1-2 эмодзи.'
+            'Аудитория — новички, которые ничего не понимают в AI. '
+            'Пиши простым языком, без сложных терминов. '
+            'Коротко, понятно, с примерами из жизни. Используй эмодзи.'
         )
         user_prompt = (
-            f'Напиши пост для Telegram на основе новости ниже.\n'
-            f'Формат:\n'
-            f'- Заголовок до 50 символов\n'
-            f'- 2-4 предложения сути\n'
-            f'- Вывод или почему это важно\n'
-            f'- Хештеги: #AI #новости\n\n'
-            f'Новость: {news_item["title"]}\n\n{news_item["summary"]}'
+            f'Объясни эту новость простыми словами:\n'
+            f'"{news_item["title"]}"\n\n'
+            f'{news_item["summary"]}\n\n'
+            f'Напиши пост для Telegram:\n'
+            f'- Короткий заголовок (до 40 символов) с эмодзи\n'
+            f'- 3-4 предложения простым языком\n'
+            f'- Напиши, чем это полезно обычному человеку\n'
+            f'- Хештеги: #AI #новости'
         )
         post = self._call_groq(system_prompt, user_prompt)
-        if post:
-            return post + f'\n\n🔗 {news_item["link"]}'
-        return self._fallback_news_post(news_item)
+        if not post:
+            post = self._fallback_news_post(news_item)
+        return post + f'\n\n🔗 {news_item["link"]}', 'artificial intelligence technology'
 
     def _fallback_news_post(self, news_item):
         return (
             f'🤖 {news_item["title"][:50]}\n\n'
             f'{news_item["summary"][:200]}\n\n'
-            f'💡 Подробнее по ссылке\n\n'
             f'#AI #новости\n\n'
             f'🔗 {news_item["link"]}'
         )
 
     def _get_ai_tools(self):
         return [
-            {'name': 'ChatGPT', 'desc': 'текст, код, анализ', 'url': 'https://chatgpt.com'},
-            {'name': 'Claude', 'desc': 'анализ документов, длинные тексты', 'url': 'https://claude.ai'},
-            {'name': 'ElevenLabs', 'desc': 'озвучка текста голосами', 'url': 'https://elevenlabs.io'},
-            {'name': 'Runway', 'desc': 'генерация и монтаж видео', 'url': 'https://runwayml.com'},
-            {'name': 'Perplexity', 'desc': 'AI-поисковик с источниками', 'url': 'https://perplexity.ai'},
-            {'name': 'Stable Diffusion', 'desc': 'бесплатная генерация картинок', 'url': 'https://stability.ai'},
-            {'name': 'Gamma', 'desc': 'презентации за минуты', 'url': 'https://gamma.app'},
-            {'name': 'Suno', 'desc': 'генерация музыки по тексту', 'url': 'https://suno.com'},
-            {'name': 'Leonardo AI', 'desc': 'генерация картинок (бесплатно)', 'url': 'https://leonardo.ai'},
-            {'name': 'DeepSeek', 'desc': 'бесплатный аналог GPT', 'url': 'https://chat.deepseek.com'},
-            {'name': 'YandexGPT', 'desc': 'российская нейросеть от Яндекса', 'url': 'https://yandex.cloud'},
-            {'name': 'GigaChat', 'desc': 'нейросеть от Сбера', 'url': 'https://gigachat.ai'},
-            {'name': 'Notion AI', 'desc': 'AI-ассистент для заметок', 'url': 'https://notion.so'},
-            {'name': 'GitHub Copilot', 'desc': 'AI для кода', 'url': 'https://github.com/features/copilot'},
-            {'name': 'Midjourney', 'desc': 'генерация изображений', 'url': 'https://midjourney.com'},
+            {'name': 'ChatGPT', 'desc': 'помогает писать тексты, код, отвечать на вопросы', 'url': 'https://chatgpt.com'},
+            {'name': 'Claude', 'desc': 'анализирует документы, работает с длинными текстами', 'url': 'https://claude.ai'},
+            {'name': 'Perplexity', 'desc': 'умный поисковик — сам находит ответы в интернете', 'url': 'https://perplexity.ai'},
+            {'name': 'YandexGPT', 'desc': 'российская нейросеть от Яндекса, понимает русский', 'url': 'https://yandex.cloud'},
+            {'name': 'GigaChat', 'desc': 'нейросеть от Сбера, бесплатно', 'url': 'https://gigachat.ai'},
+            {'name': 'Leonardo AI', 'desc': 'рисует картинки по описанию, есть бесплатные токены', 'url': 'https://leonardo.ai'},
+            {'name': 'Suno', 'desc': 'создаёт музыку из текста', 'url': 'https://suno.com'},
+            {'name': 'DeepSeek', 'desc': 'бесплатная нейросеть, как GPT, только даром', 'url': 'https://chat.deepseek.com'},
+            {'name': 'Stable Diffusion', 'desc': 'рисует картинки, бесплатно и с открытым кодом', 'url': 'https://stability.ai'},
+            {'name': 'Gamma', 'desc': 'делает презентации за минуту', 'url': 'https://gamma.app'},
+            {'name': 'ElevenLabs', 'desc': 'озвучивает текст голосом, звучит как живой человек', 'url': 'https://elevenlabs.io'},
+            {'name': 'Notion AI', 'desc': 'умные заметки, которые сами пишут тексты', 'url': 'https://notion.so'},
         ]
 
     def _get_engagement_topics(self):
         return [
-            'Какую нейросеть вы используете чаще всего?',
-            'Какая профессия исчезнет из-за AI первой?',
-            'Сколько вы готовы платить за AI-сервис в месяц?',
-            'Какой AI-инструмент вас разочаровал?',
-            'Чего вы боитесь в развитии AI?',
-            'Какую задачу хотите делегировать нейросети?',
-            'Какой AI-сервис лучше всего помог в работе?',
-            'Что будет, когда AI научится делать всё?',
-            'Какую нейросеть стоит попробовать новичку?',
-            'Что AI никогда не заменит в человеке?',
+            'Какую нейросеть ты пробовал впервые?',
+            'Боишься ли ты, что AI заберёт твою работу?',
+            'Сколько ты готов платить за полезную нейросеть?',
+            'Какой AI-инструмент тебе реально помог?',
+            'Что бы ты хотел сделать с помощью нейросети?',
+            'Стоит ли учиться работать с AI прямо сейчас?',
         ]
 
     def generate_tool_review(self):
@@ -127,28 +121,32 @@ class ContentEngine:
 
         system_prompt = (
             'Ты — автор Telegram-канала «Vector» про нейросети и AI. '
-            'Пишешь обзоры инструментов: кратко, полезно, с примерами.'
+            'Аудитория — новички. Объясняешь инструменты максимально просто. '
+            'Коротко, по делу, без воды.'
         )
         user_prompt = (
-            f'Напиши пост-обзор AI-инструмента: {tool["name"]}.\n'
+            f'Напиши пост про AI-инструмент: {tool["name"]}.\n'
             f'Что делает: {tool["desc"]}.\n\n'
-            f'Формат: эмодзи + название, 2-3 предложения возможностей, '
-            f'совет по применению, хештеги #AI #инструменты'
+            f'Напиши для новичков:\n'
+            f'- Эмодзи + название\n'
+            f'- 2-3 предложения, что это и зачем нужно\n'
+            f'- Совет: кому и когда пригодится\n'
+            f'- Хештеги: #AI #инструменты'
         )
 
         post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = (
                 f'🛠 {tool["name"]}\n\n'
-                f'{tool["desc"]}. Отличный вариант для начала.\n\n'
-                f'💡 Попробуйте бесплатный тариф.\n\n'
+                f'{tool["desc"]}.\n\n'
+                f'💡 Бесплатно, попробуй!\n\n'
                 f'#AI #инструменты'
             )
 
         used.append(tool['name'])
         self._save_json(self.tools_file, used)
 
-        return post + f'\n\n🔗 {tool["url"]}'
+        return post + f'\n\n🔗 {tool["url"]}', 'technology tools workspace'
 
     def generate_engagement_post(self):
         used = self._load_json(self.engagement_file)
@@ -162,63 +160,66 @@ class ContentEngine:
 
         system_prompt = (
             'Ты — автор Telegram-канала «Vector» про нейросети и AI. '
-            'Пишешь вовлекающие посты для обсуждения.'
+            'Пиши просто и дружелюбно. Задавай вопросы, вызывай обсуждение.'
         )
         user_prompt = (
-            f'Напиши пост для Telegram на тему: "{topic}"\n\n'
-            f'Формат: эмодзи 🔥, интрига, 1-2 предложения, '
-            f'призыв написать мнение, хештеги #AI #обсуждение'
+            f'Напиши пост для обсуждения на тему: "{topic}"\n\n'
+            f'Коротко, эмодзи 🔥, 1-2 предложения + вопрос в конце. '
+            f'Хештеги: #AI #обсуждение'
         )
 
         post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = (
                 f'💬 {topic}\n\n'
-                f'Делитесь мнением в комментариях! 👇\n\n'
+                f'Пиши в комментариях! 👇\n\n'
                 f'#AI #обсуждение'
             )
 
         used.append(topic)
         self._save_json(self.engagement_file, used)
 
-        return post
+        return post, 'discussion communication'
 
     def generate_fallback_post(self, post_type):
         system_prompt = (
             'Ты — автор Telegram-канала «Vector» про нейросети и AI. '
-            'Стиль: коротко, полезно, с эмодзи.'
+            'Пиши для новичков: просто, коротко, с эмодзи.'
         )
 
         prompts = {
-            'morning': 'Напиши интересный факт о нейросетях. Одно предложение — факт, одно — почему это круто.',
-            'afternoon': 'Напиши короткий пост о том, как AI меняет повседневную жизнь. 3 примера.',
-            'evening': 'Напиши вдохновляющий пост о будущем технологий. 2-3 предложения.',
+            'morning': 'Напиши простой и интересный факт о нейросетях для новичка. Без сложных слов.',
+            'afternoon': 'Напиши, как AI уже помогает людям в повседневной жизни. 3 простых примера.',
+            'evening': 'Короткий пост о том, почему стоит начать изучать нейросети уже сегодня.',
         }
 
         user_prompt = prompts.get(post_type, prompts['morning'])
         post = self._call_groq(system_prompt, user_prompt)
         if post:
-            return post + '\n\n#AI'
+            return post + '\n\n#AI', 'artificial intelligence future'
 
         fallbacks = {
             'morning': (
-                '🤖 Знаете ли вы?\n\n'
-                'Первый нейрокомпьютер — перцептрон — создан в 1958 году. '
-                'Современные модели в миллиарды раз сложнее.\n\n'
+                '🤖 Простой факт\n\n'
+                'Нейросети — это программы, которые учатся на примерах. '
+                'Как человек: показали 1000 кошек — узнаёт кошку. '
+                'Только нейросеть учится в миллион раз быстрее.\n\n'
                 '#AI #факт'
             ),
             'afternoon': (
-                '🛠 3 задачи, которые AI уже решает лучше человека:\n\n'
-                '1️⃣ Анализ медицинских снимков\n'
-                '2️⃣ Перевод текста\n'
-                '3️⃣ Поиск аномалий в данных\n\n'
+                '🛠 AI уже помогает тебе каждый день:\n'
+                '1️⃣ Перевод текста в браузере\n'
+                '2️⃣ Умные рекомендации в YouTube\n'
+                '3️⃣ Автоответы в почте\n\n'
+                'И это только начало!\n\n'
                 '#AI #факт'
             ),
             'evening': (
-                '🔥 Будущее уже здесь.\n\n'
-                'Главный навык ближайших лет — работа с AI. '
-                'Не бойтесь технологий, учитесь их использовать.\n\n'
+                '🔥 Не бойся нейросетей.\n\n'
+                'AI — это не замена человеку, а инструмент. '
+                'Как когда-то компьютер или интернет. '
+                'Кто научится — тот будет в плюсе.\n\n'
                 '#AI #мысли'
             ),
         }
-        return fallbacks.get(post_type, fallbacks['morning'])
+        return fallbacks.get(post_type, fallbacks['morning']), 'artificial intelligence future'

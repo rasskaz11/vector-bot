@@ -5,6 +5,7 @@ class Config:
         self.telegram_token = os.environ['TELEGRAM_TOKEN']
         self.channel_id = os.environ['CHANNEL_ID']
         self.groq_api_key = os.environ.get('GROQ_API_KEY', '')
+        self.pexels_api_key = os.environ.get('PEXELS_API_KEY', '')
 
         self.rss_feeds = [
             'https://habr.com/ru/rss/hub/ai/',
@@ -15,5 +16,6 @@ class Config:
 
         self.groq_model = 'llama-3.3-70b-versatile'
         self.groq_api_url = 'https://api.groq.com/openai/v1/chat/completions'
+        self.pexels_api_url = 'https://api.pexels.com/v1/search'
 
         self.data_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data')

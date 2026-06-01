@@ -9,7 +9,8 @@
 1. **Telegram канал** — создай канал `@the_vector_ai`
 2. **Telegram бот** — напиши @BotFather → `/newbot` → получи токен
 3. **Groq API** — зарегистрируйся на console.groq.com → API Keys → Create API Key (бесплатно, без карты)
-4. **GitHub** — создай аккаунт на github.com если нет
+4. **Pexels API** — зарегистрируйся на pexels.com/api → получи API Key (бесплатно, для картинок к постам)
+5. **GitHub** — создай аккаунт на github.com если нет
 
 ### 2. Добавить бота в канал
 
@@ -36,6 +37,7 @@ git push -u origin main
 | `TELEGRAM_TOKEN` | токен бота от @BotFather |
 | `CHANNEL_ID` | `@the_vector_ai` |
 | `GROQ_API_KEY` | ключ от console.groq.com |
+| `PEXELS_API_KEY` | ключ от pexels.com/api |
 
 ### 5. Проверка
 
@@ -43,9 +45,11 @@ git push -u origin main
 
 ## Расписание (МСК)
 
-- **09:00** — новость дня
-- **14:00** — обзор AI-инструмента
+- **09:00** — новость дня (простым языком)
+- **14:00** — обзор AI-инструмента (для новичков)
 - **20:00** — вовлекающий пост / обсуждение
+
+К каждому посту добавляется тематическое изображение (через Pexels API).
 
 ## Структура проекта
 
@@ -54,7 +58,8 @@ vector-bot/
 ├── .github/workflows/
 │   ├── morning.yml
 │   ├── afternoon.yml
-│   └── evening.yml
+│   ├── evening.yml
+│   └── intro.yml
 ├── src/
 │   ├── config.py
 │   ├── news_parser.py
