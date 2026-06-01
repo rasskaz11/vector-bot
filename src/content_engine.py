@@ -94,18 +94,31 @@ class ContentEngine:
 
     def _get_ai_tools(self):
         return [
-            {'name': 'ChatGPT', 'desc': 'помогает писать тексты, код, отвечать на вопросы', 'url': 'https://chatgpt.com'},
-            {'name': 'Claude', 'desc': 'анализирует документы, работает с длинными текстами', 'url': 'https://claude.ai'},
-            {'name': 'Perplexity', 'desc': 'умный поисковик — сам находит ответы в интернете', 'url': 'https://perplexity.ai'},
-            {'name': 'YandexGPT', 'desc': 'российская нейросеть от Яндекса, понимает русский', 'url': 'https://yandex.cloud'},
-            {'name': 'GigaChat', 'desc': 'нейросеть от Сбера, бесплатно', 'url': 'https://gigachat.ai'},
-            {'name': 'Leonardo AI', 'desc': 'рисует картинки по описанию, есть бесплатные токены', 'url': 'https://leonardo.ai'},
-            {'name': 'Suno', 'desc': 'создаёт музыку из текста', 'url': 'https://suno.com'},
-            {'name': 'DeepSeek', 'desc': 'бесплатная нейросеть, как GPT, только даром', 'url': 'https://chat.deepseek.com'},
-            {'name': 'Stable Diffusion', 'desc': 'рисует картинки, бесплатно и с открытым кодом', 'url': 'https://stability.ai'},
-            {'name': 'Gamma', 'desc': 'делает презентации за минуту', 'url': 'https://gamma.app'},
-            {'name': 'ElevenLabs', 'desc': 'озвучивает текст голосом, звучит как живой человек', 'url': 'https://elevenlabs.io'},
-            {'name': 'Notion AI', 'desc': 'умные заметки, которые сами пишут тексты', 'url': 'https://notion.so'},
+            {'name': 'Otter.ai', 'desc': 'расшифровывает встречи и лекции в реальном времени, сам ставит теги', 'url': 'https://otter.ai'},
+            {'name': 'Mem', 'desc': 'умные заметки, которые сами связываются друг с другом и находят связи', 'url': 'https://mem.ai'},
+            {'name': 'Tome', 'desc': 'создаёт сторителлинг-презентации и сайты из одной фразы', 'url': 'https://tome.app'},
+            {'name': 'PhotoRoom', 'desc': 'убирает фон с фото за секунду, делает товарные карточки', 'url': 'https://photoroom.com'},
+            {'name': 'Replicate', 'desc': 'запускает любые open-source нейросети в браузере', 'url': 'https://replicate.com'},
+            {'name': 'Podcastle', 'desc': 'записывает и монтирует подкасты, убирает шумы, чистит голос', 'url': 'https://podcastle.ai'},
+            {'name': 'Blackbox AI', 'desc': 'пишет код по описанию, работает поверх любой IDE', 'url': 'https://blackbox.ai'},
+            {'name': 'Lexica', 'desc': 'поиск картинок от Stable Diffusion с возможностью переделать любую', 'url': 'https://lexica.art'},
+            {'name': 'Runway ML', 'desc': 'редактирует видео текстом — убери объект, замени фон, замедли', 'url': 'https://runwayml.com'},
+            {'name': 'Beautiful AI', 'desc': 'сам верстает красивые презентации, просто накидай текст', 'url': 'https://beautiful.ai'},
+            {'name': 'Speechify', 'desc': 'озвучивает любые тексты голосами знаменитостей', 'url': 'https://speechify.com'},
+            {'name': 'Copy.ai', 'desc': 'пишет письма, посты и рекламу за секунды', 'url': 'https://copy.ai'},
+            {'name': 'Writesonic', 'desc': 'генератор контента для соцсетей — посты, сценарии, описания', 'url': 'https://writesonic.com'},
+            {'name': 'Hugging Face', 'desc': 'тысячи бесплатных нейросетей с открытым кодом, можно тестить онлайн', 'url': 'https://huggingface.co'},
+            {'name': 'Remove.bg', 'desc': 'убирает фон с фото за 5 секунд, лучше PhotoRoom в сложных кадрах', 'url': 'https://www.remove.bg'},
+            {'name': 'Civitai', 'desc': 'сообщество, где выкладывают тысячи обученных моделей для генерации', 'url': 'https://civitai.com'},
+            {'name': 'Lalal.ai', 'desc': 'разделяет песню на голос и инструменты, убирает вокал', 'url': 'https://www.lalal.ai'},
+            {'name': 'Soundraw', 'desc': 'создаёт музыку под настроение, можно править каждый такт', 'url': 'https://soundraw.io'},
+            {'name': 'Perchance', 'desc': 'генератор идей, персонажей и сюжетов для творчества', 'url': 'https://perchance.org'},
+            {'name': 'DreamFusion', 'desc': 'создаёт 3D-модели из текста, без навыков моделирования', 'url': 'https://dreamfusion3d.github.io'},
+            {'name': 'Namelix', 'desc': 'генерирует названия для брендов и стартапов', 'url': 'https://namelix.com'},
+            {'name': 'Roam Research', 'desc': 'заметки с AI-связями, сам находит пересечения между идеями', 'url': 'https://roamresearch.com'},
+            {'name': 'CrushOn AI', 'desc': 'нейросеть для общения с уникальными персонажами', 'url': 'https://crushon.ai'},
+            {'name': 'Kolors', 'desc': 'бесплатный генератор изображений от Курумо, качество как Midjourney', 'url': 'https://kolors.com'},
+            {'name': 'Synthesia', 'desc': 'создаёт видео с AI-аватаром — напиши текст, и он говорит', 'url': 'https://synthesia.io'},
         ]
 
     def _get_engagement_topics(self):
@@ -130,38 +143,51 @@ class ContentEngine:
 
         system_prompt = (
             'Ты — автор Telegram-канала «Vector» про нейросети и AI.\n'
-            'Твоя фишка: находишь полезные AI-инструменты и рассказываешь о них так, '
-            'что хочется сразу открыть и попробовать.\n'
-            'Правила:\n'
-            '- Начни с проблемы, которую решает инструмент\n'
-            '- Покажи, как это упрощает жизнь\n'
+            'Твоя фишка: находишь малоизвестные, но реально полезные AI-инструменты '
+            'и открываешь их аудитории.\n'
+            'Никакого ChatGPT — только то, о чём мало кто знает.\n'
+            f'Правила:\n'
+            f"- Начинай пост ровно с фразы: «У нас сегодня необычная нейросеть: {tool['name']}»\n"
+            '- Объясни, почему это скрытый гем, а не очередной GPT-клон\n'
+            '- Покажи нестандартный сценарий использования\n'
             '- Коротко, энергично, без воды\n'
             '- В конце — призыв попробовать\n'
-            '- Тон: друг рассказал про крутую находку'
+            '- Тон: друг поделился секретной находкой'
         )
         user_prompt = (
-            f'Напиши пост про инструмент: {tool["name"]}\n'
+            f'Напиши пост про малоизвестный инструмент: {tool["name"]}\n'
             f'Что делает: {tool["desc"]}\n\n'
+            f"Обязательно начни с фразы: «У нас сегодня необычная нейросеть: {tool['name']}»\n\n"
             f'Структура:\n'
-            f'1. Ситуация из жизни (когда эта штука нужна)\n'
-            f'2. Что это и как работает (2-3 предложения)\n'
-            f'3. Результат — что будет, если начать использовать\n'
-            f'Хештеги: #AI #инструменты'
+            f'1. Интрига — почему про это мало кто знает\n'
+            f'2. Что делает и кому реально пригодится (2-3 предложения)\n'
+            f'3. Почему это лучше раскрученных аналогов\n'
+            f'Хештеги: #AI #инструменты #редкость'
+        )
+        user_prompt = (
+            f'Напиши пост про малоизвестный инструмент: {tool["name"]}\n'
+            f'Что делает: {tool["desc"]}\n\n'
+            f'Начни с фразы: «У нас сегодня необычная нейросеть: {tool["name"]}»\n\n'
+            f'Структура:\n'
+            f'1. Интрига — почему про это мало кто знает\n'
+            f'2. Что делает и кому реально пригодится (2-3 предложения)\n'
+            f'3. Почему это лучше раскрученных аналогов\n'
+            f'Хештеги: #AI #инструменты #редкость'
         )
 
         post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = (
-                f'Помнишь, как бывает: надо сделать срочно, а времени в обрез? '
-                f'{tool["name"]} решает именно это — {tool["desc"]}.\n\n'
-                f'💡 Попробуй прямо сейчас — это бесплатно!\n\n'
-                f'#AI #инструменты'
+                f'«У нас сегодня необычная нейросеть: {tool["name"]}»\n\n'
+                f'{tool["desc"]}.\n\n'
+                f'💡 Попробуй, это бесплатно!\n\n'
+                f'#AI #инструменты #редкость'
             )
 
         used.append(tool['name'])
         self._save_json(self.tools_file, used)
 
-        return f'🔥 Обзор инструмента: {tool["name"]}\n\n{post}\n\n🔗 {tool["url"]}', 'technology tools workspace'
+        return f'{post}\n\n🔗 {tool["url"]}', 'technology tools workspace'
 
     def generate_engagement_post(self):
         used = self._load_json(self.engagement_file)
