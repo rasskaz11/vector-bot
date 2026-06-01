@@ -8,7 +8,7 @@
 
 1. **Telegram канал** — создай канал `@the_vector_ai`
 2. **Telegram бот** — напиши @BotFather → `/newbot` → получи токен
-3. **DeepSeek API** — зарегистрируйся на platform.deepseek.com → создай API key (бесплатно)
+3. **Groq API** — зарегистрируйся на console.groq.com → API Keys → Create API Key (бесплатно, без карты)
 4. **GitHub** — создай аккаунт на github.com если нет
 
 ### 2. Добавить бота в канал
@@ -35,7 +35,7 @@ git push -u origin main
 |---|---|
 | `TELEGRAM_TOKEN` | токен бота от @BotFather |
 | `CHANNEL_ID` | `@the_vector_ai` |
-| `DEEPSEEK_API_KEY` | ключ от platform.deepseek.com |
+| `GROQ_API_KEY` | ключ от console.groq.com |
 
 ### 5. Проверка
 

@@ -24,13 +24,15 @@ class ContentEngine:
         with open(path, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
-    def _call_deepseek(self, system_prompt, user_prompt):
+    def _call_groq(self, system_prompt, user_prompt):
+        if not self.config.groq_api_key:
+            return None
         headers = {
-            'Authorization': f'Bearer {self.config.deepseek_api_key}',
+            'Authorization': f'Bearer {self.config.groq_api_key}',
             'Content-Type': 'application/json',
         }
         payload = {
-            'model': self.config.deepseek_model,
+            'model': self.config.groq_model,
             'messages': [
                 {'role': 'system', 'content': system_prompt},
                 {'role': 'user', 'content': user_prompt},
@@ -40,7 +42,7 @@ class ContentEngine:
         }
         try:
             resp = requests.post(
-                self.config.deepseek_api_url,
+                self.config.groq_api_url,
                 headers=headers,
                 json=payload,
                 timeout=30,
@@ -48,7 +50,7 @@ class ContentEngine:
             resp.raise_for_status()
             return resp.json()['choices'][0]['message']['content'].strip()
         except Exception as e:
-            print(f'DeepSeek API error: {e}')
+            print(f'Groq API error: {e}')
             return None
 
     def generate_news_post(self, news_item):
@@ -66,7 +68,7 @@ class ContentEngine:
             f'- Хештеги: #AI #новости\n\n'
             f'Новость: {news_item["title"]}\n\n{news_item["summary"]}'
         )
-        post = self._call_deepseek(system_prompt, user_prompt)
+        post = self._call_groq(system_prompt, user_prompt)
         if post:
             return post + f'\n\n🔗 {news_item["link"]}'
         return self._fallback_news_post(news_item)
@@ -134,7 +136,7 @@ class ContentEngine:
             f'совет по применению, хештеги #AI #инструменты'
         )
 
-        post = self._call_deepseek(system_prompt, user_prompt)
+        post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = (
                 f'🛠 {tool["name"]}\n\n'
@@ -168,7 +170,7 @@ class ContentEngine:
             f'призыв написать мнение, хештеги #AI #обсуждение'
         )
 
-        post = self._call_deepseek(system_prompt, user_prompt)
+        post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = (
                 f'💬 {topic}\n\n'
@@ -194,7 +196,7 @@ class ContentEngine:
         }
 
         user_prompt = prompts.get(post_type, prompts['morning'])
-        post = self._call_deepseek(system_prompt, user_prompt)
+        post = self._call_groq(system_prompt, user_prompt)
         if post:
             return post + '\n\n#AI'
 
