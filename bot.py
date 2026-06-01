@@ -8,6 +8,7 @@ import asyncio
 import logging
 import sys
 import os
+import re
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -41,6 +42,30 @@ def is_authorized(user_id):
     if not AUTHORIZED_USERS:
         return True
     return user_id in AUTHORIZED_USERS
+
+
+TYPES_MAP = {
+    'news': ('📰', 'Новость'),
+    'tool': ('🛠', 'Обзор инструмента'),
+    'engage': ('💬', 'Обсуждение'),
+    'custom': ('📝', 'Текст'),
+}
+
+
+def make_keyboard(post_type, news_hash=None):
+    prefix = f'post_{post_type}'
+    if news_hash:
+        prefix = f'post_news_{news_hash}'
+
+    buttons = [
+        InlineKeyboardButton('✅ Опубликовать', callback_data=prefix),
+        InlineKeyboardButton('📅 Запланировать', callback_data=f'schedule_{post_type}'),
+        InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
+    ]
+    if post_type in ('tool', 'engage'):
+        buttons.append(InlineKeyboardButton('🔄 Обновить', callback_data=f'retry_{post_type}'))
+
+    return InlineKeyboardMarkup([buttons])
 
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -120,21 +145,13 @@ async def news_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     post, image_tag = engine.generate_news_post(news)
     preview = post[:200] + '...' if len(post) > 200 else post
 
-    keyboard = [
-        [
-            InlineKeyboardButton('✅ Опубликовать', callback_data=f'post_news_{news["hash"]}'),
-            InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
-        ]
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
-
     await msg.edit_text(
         f'📰 Нашёл новость!\n\n'
         f'<b>{news["title"][:80]}</b>\n\n'
-        f'Предпросмотр:\n{preview}\n\n'
-        f'Опубликовать?',
+        f'{preview}\n\n'
+        f'Что делаем?',
         parse_mode='HTML',
-        reply_markup=reply_markup,
+        reply_markup=make_keyboard('news', news['hash']),
     )
 
     context.user_data['pending_post'] = post
@@ -151,19 +168,10 @@ async def tool_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     post, image_tag = engine.generate_tool_review()
     preview = post[:200] + '...' if len(post) > 200 else post
 
-    keyboard = [
-        [
-            InlineKeyboardButton('✅ Опубликовать', callback_data='post_tool'),
-            InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
-            InlineKeyboardButton('🔄 Другой', callback_data='retry_tool'),
-        ]
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
-
     await msg.edit_text(
         f'🛠 Обзор инструмента:\n\n{preview}\n\n'
-        f'Опубликовать?',
-        reply_markup=reply_markup,
+        f'Что делаем?',
+        reply_markup=make_keyboard('tool'),
     )
 
     context.user_data['pending_post'] = post
@@ -179,19 +187,10 @@ async def engage_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     post, image_tag = engine.generate_engagement_post()
     preview = post[:200] + '...' if len(post) > 200 else post
 
-    keyboard = [
-        [
-            InlineKeyboardButton('✅ Опубликовать', callback_data='post_engage'),
-            InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
-            InlineKeyboardButton('🔄 Другой', callback_data='retry_engage'),
-        ]
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
-
     await msg.edit_text(
         f'💬 Пост для обсуждения:\n\n{preview}\n\n'
-        f'Опубликовать?',
-        reply_markup=reply_markup,
+        f'Что делаем?',
+        reply_markup=make_keyboard('engage'),
     )
 
     context.user_data['pending_post'] = post
@@ -212,23 +211,14 @@ async def post_text_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     preview = text[:200] + '...' if len(text) > 200 else text
 
-    keyboard = [
-        [
-            InlineKeyboardButton('✅ Опубликовать', callback_data='post_custom'),
-            InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
-        ]
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
-
     await update.message.reply_text(
         f'📝 Твой пост:\n\n{preview}\n\n'
-        f'Опубликовать в канале?',
-        reply_markup=reply_markup,
+        f'Что делаем?',
+        reply_markup=make_keyboard('custom'),
     )
 
     context.user_data['pending_post'] = text
     context.user_data['pending_image_tag'] = 'custom text'
-    context.user_data['pending_is_custom'] = True
 
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
@@ -253,23 +243,24 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
             return
 
         preview = post[:200] + '...' if len(post) > 200 else post
-        keyboard = [
-            [
-                InlineKeyboardButton('✅ Опубликовать', callback_data=f'post_{post_type}'),
-                InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
-                InlineKeyboardButton('🔄 Ещё', callback_data=f'retry_{post_type}'),
-            ]
-        ]
-        reply_markup = InlineKeyboardMarkup(keyboard)
-
         await query.edit_message_text(
             f'🔄 Новый вариант:\n\n{preview}\n\n'
-            f'Опубликовать?',
-            reply_markup=reply_markup,
+            f'Что делаем?',
+            reply_markup=make_keyboard(post_type),
         )
 
         context.user_data['pending_post'] = post
         context.user_data['pending_image_tag'] = image_tag
+        return
+
+    if data.startswith('schedule_'):
+        post_type = data.replace('schedule_', '')
+        context.user_data['pending_schedule_type'] = post_type
+        context.user_data['awaiting_schedule_time'] = True
+        await query.edit_message_text(
+            '🕐 Напиши время в формате ЧЧ:ММ (например, 15:00)\n'
+            'Или отправь /cancel для отмены.'
+        )
         return
 
     if data == 'post_custom':
@@ -363,7 +354,7 @@ async def scheduled_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     for p in posts:
         ptype = type_names.get(p['type'], p['type'])
         extra = f' — {p["text"][:40]}' if p.get('text') else ''
-        lines.append(f'• {p["hour"]:02d}:{p["minute"]:02d} ({ptype}){extra}  [/{p["id"]}]')
+        lines.append(f'• {p["hour"]:02d}:{p["minute"]:02d} ({ptype}){extra}  /{p["id"]}')
     await update.message.reply_text('\n'.join(lines))
 
 
@@ -387,20 +378,45 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
 
     text = update.message.text
+
+    if context.user_data.get('awaiting_schedule_time'):
+        match = re.match(r'^(\d{1,2}):(\d{2})$', text.strip())
+        if not match:
+            await update.message.reply_text(
+                '❌ Напиши время в формате ЧЧ:ММ, например 15:00\n'
+                'Или отправь /cancel'
+            )
+            return
+
+        hour, minute = int(match.group(1)), int(match.group(2))
+        if not (0 <= hour <= 23 and 0 <= minute <= 59):
+            await update.message.reply_text('❌ Время должно быть от 00:00 до 23:59')
+            return
+
+        post_type = context.user_data.get('pending_schedule_type', 'custom')
+        text_override = None
+        if post_type == 'custom':
+            text_override = context.user_data.get('pending_post')
+
+        post_id = scheduler.add(hour, minute, post_type, text_override)
+
+        type_names = {'news': 'новость', 'tool': 'обзор инструмента', 'engage': 'пост для обсуждения', 'custom': 'текст'}
+        await update.message.reply_text(
+            f'✅ Запланировано на {hour:02d}:{minute:02d}!\n'
+            f'📋 {type_names.get(post_type, post_type)}\n'
+            f'🆔 ID: {post_id}'
+        )
+
+        context.user_data.clear()
+        return
+
     if text and not text.startswith('/'):
         preview = text[:200] + '...' if len(text) > 200 else text
-        keyboard = [
-            [
-                InlineKeyboardButton('✅ Опубликовать', callback_data='post_custom'),
-                InlineKeyboardButton('❌ Отмена', callback_data='cancel'),
-            ]
-        ]
-        reply_markup = InlineKeyboardMarkup(keyboard)
 
         await update.message.reply_text(
             f'📝 Твой текст:\n\n{preview}\n\n'
-            f'Опубликовать в канале?',
-            reply_markup=reply_markup,
+            f'Что делаем?',
+            reply_markup=make_keyboard('custom'),
         )
 
         context.user_data['pending_post'] = text

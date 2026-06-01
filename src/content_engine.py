@@ -81,11 +81,11 @@ class ContentEngine:
         post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = self._fallback_news_post(news_item)
-        return post + f'\n\n🔗 {news_item["link"]}', 'artificial intelligence technology'
+        return f'📰 Новость дня\n\n{post}\n\n🔗 {news_item["link"]}', 'artificial intelligence technology'
 
     def _fallback_news_post(self, news_item):
         return (
-            f'🤯 Ты только посмотри, что происходит…\n\n'
+            f'📰 Новость дня\n\n'
             f'{news_item["title"]}\n\n'
             f'{news_item["summary"][:250]}\n\n'
             f'Это меняет правила игры. Следи за новостями, чтобы не отстать! 🚀\n\n'
@@ -152,7 +152,6 @@ class ContentEngine:
         post = self._call_groq(system_prompt, user_prompt)
         if not post:
             post = (
-                f'Знакомься: {tool["name"]} 🔥\n\n'
                 f'Помнишь, как бывает: надо сделать срочно, а времени в обрез? '
                 f'{tool["name"]} решает именно это — {tool["desc"]}.\n\n'
                 f'💡 Попробуй прямо сейчас — это бесплатно!\n\n'
@@ -162,7 +161,7 @@ class ContentEngine:
         used.append(tool['name'])
         self._save_json(self.tools_file, used)
 
-        return post + f'\n\n🔗 {tool["url"]}', 'technology tools workspace'
+        return f'🔥 Обзор инструмента: {tool["name"]}\n\n{post}\n\n🔗 {tool["url"]}', 'technology tools workspace'
 
     def generate_engagement_post(self):
         used = self._load_json(self.engagement_file)
@@ -204,7 +203,7 @@ class ContentEngine:
         used.append(topic)
         self._save_json(self.engagement_file, used)
 
-        return post, 'discussion communication'
+        return f'💬 Давай обсудим\n\n{post}', 'discussion communication'
 
     def generate_fallback_post(self, post_type):
         system_prompt = (
@@ -239,7 +238,7 @@ class ContentEngine:
 
         fallbacks = {
             'morning': (
-                'Доброе утро! ☀️\n\n'
+                '☀️ Доброе утро с Vector!\n\n'
                 'Знаешь, что самое крутое в нейросетях? '
                 'Они не спят, не устают и учатся каждый день быстрее любого человека. '
                 'Пока ты пил кофе — AI обработал миллион запросов.\n\n'
@@ -247,7 +246,7 @@ class ContentEngine:
                 '#AI #утро'
             ),
             'afternoon': (
-                '3 вещи, которые AI уже делает за тебя 🔥\n\n'
+                '🤖 AI уже в деле — 3 примера из жизни\n\n'
                 '1️⃣ Перевод — ты даже не замечаешь, но браузер переводит страницы за секунду\n'
                 '2️⃣ Фото — нейросеть на телефоне убирает шумы и делает кадры крутыми\n'
                 '3️⃣ Поиск — Google, Яндекс, Perplexity выдают ответ раньше, чем ты допечатал\n\n'
@@ -255,7 +254,7 @@ class ContentEngine:
                 '#AI #факт'
             ),
             'evening': (
-                'Одна мысль на ночь 🌙\n\n'
+                '🌙 Мысль на ночь\n\n'
                 'Нейросети не заменят человека. Их используют люди — '
                 'а значит, тот, кто разбирается в AI, будет на шаг впереди.\n\n'
                 'Не бойся нового. Лучше будь среди тех, кто понял это первым.\n\n'
