@@ -2,14 +2,18 @@
 
 Run locally: python bot.py
 Commands: /news, /tool, /engage, /post <text>, /help
+Deploy: Render web service (kept alive via health pings)
 """
 
 import asyncio
+import json
 import logging
 import sys
 import os
 import re
+import threading
 from datetime import datetime
+from http.server import HTTPServer, BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -446,6 +450,24 @@ async def error_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     logger.error(f'Update {update} caused error {context.error}')
 
 
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json')
+        self.end_headers()
+        self.wfile.write(json.dumps({'status': 'ok'}).encode())
+
+    def log_message(self, format, *args):
+        logger.debug(f'Health check: {format % args}')
+
+
+def run_health_server():
+    port = int(os.environ.get('PORT', 8080))
+    server = HTTPServer(('0.0.0.0', port), HealthHandler)
+    logger.info(f'Health server on port {port}')
+    server.serve_forever()
+
+
 def main():
     if not config.telegram_token:
         logger.error('TELEGRAM_TOKEN not set!')
@@ -467,6 +489,8 @@ def main():
     app.add_handler(CallbackQueryHandler(button_handler))
 
     app.add_error_handler(error_handler)
+
+    threading.Thread(target=run_health_server, daemon=True).start()
 
     scheduler.start(engine, news_parser)
     logger.info('Bot started. Press Ctrl+C to stop.')

@@ -67,6 +67,60 @@ python bot.py
 Или через GitHub Actions (максимум 6ч):
 - Открой Actions → Run Bot → Run workflow
 
+## Деплой на Render (24/7, бесплатно)
+
+Бот работает круглосуточно на Render.com. Бесплатный тир держит приложение 24/7, если его регулярно пинговать.
+
+### 1. Зарегистрируйся на Render
+
+Перейди на [render.com](https://render.com) → Sign Up → через GitHub (одной кнопкой)
+
+### 2. Создай Web Service
+
+1. В дашборде Render → **New +** → **Web Service**
+2. Нажми **Connect a repository** → выбери `rasskaz11/vector-bot`
+3. Настройки:
+   - **Name**: `vector-bot`
+   - **Region**: `Frankfurt (EU)` (ближе всего к России)
+   - **Branch**: `main`
+   - **Runtime**: `Python 3`
+   - **Build Command**: `pip install -r requirements.txt`
+   - **Start Command**: `python bot.py`
+   - **Instance Type**: **Free**
+4. Нажми **Add Environment Variables** и добавь все секреты:
+
+| Key | Value |
+|---|---|
+| `TELEGRAM_TOKEN` | твой токен бота |
+| `CHANNEL_ID` | `@the_vector_ai` |
+| `GROQ_API_KEY` | твой Groq ключ |
+| `PEXELS_API_KEY` | твой Pexels ключ |
+| `ADMIN_TELEGRAM_ID` | твой Telegram ID |
+| `PORT` | `8080` |
+
+5. Нажми **Create Web Service**
+
+### 3. Не даём Render уснуть (важно!)
+
+Render бесплатный тир выключает сервис через 15 минут бездействия. Чтобы бот жил 24/7:
+
+1. Зайди на [cron-job.org](https://cron-job.org) → Sign Up (бесплатно)
+2. Создай Cronjob:
+   - **URL**: `https://vector-bot.onrender.com` (адрес твоего Render сервиса)
+   - **Schedule**: `Every 5 minutes`
+3. Сохрани
+
+Всё ✅ Через 5-10 минут бот оживёт и будет работать 24/7.
+
+### 4. Команды в Telegram
+
+После деплоя пиши боту в ЛС команды:
+- `/news` — пост из новостей
+- `/tool` — обзор редкой нейросети
+- `/engage` — пост для обсуждения
+- `/schedule 15:00 news` — запланировать на 15:00
+- `/schedule 18.04 10:30 tool` — запланировать на дату
+
 ## Расписание (МСК)
 
 - **09:00** — новость дня (простым языком)
