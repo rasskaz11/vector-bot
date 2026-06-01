@@ -9,6 +9,7 @@ import logging
 import sys
 import os
 import re
+from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(__file__))
 
@@ -44,11 +45,29 @@ def is_authorized(user_id):
     return user_id in AUTHORIZED_USERS
 
 
-TYPES_MAP = {
-    'news': ('📰', 'Новость'),
-    'tool': ('🛠', 'Обзор инструмента'),
-    'engage': ('💬', 'Обсуждение'),
-    'custom': ('📝', 'Текст'),
+DATE_RE = re.compile(r'^(\d{1,2})\.(\d{1,2})\s+(\d{1,2}):(\d{2})$')
+TIME_RE = re.compile(r'^(\d{1,2}):(\d{2})$')
+
+
+def parse_datetime_input(text):
+    text = text.strip()
+    m = DATE_RE.match(text)
+    if m:
+        day, month, hour, minute = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
+        return day, month, hour, minute
+    m = TIME_RE.match(text)
+    if m:
+        hour, minute = int(m.group(1)), int(m.group(2))
+        today = datetime.now()
+        return today.day, today.month, hour, minute
+    return None
+
+
+TYPE_NAMES = {
+    'news': 'новость',
+    'tool': 'обзор инструмента',
+    'engage': 'обсуждение',
+    'custom': 'текст',
 }
 
 
@@ -89,7 +108,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         '/tool — обзор AI-инструмента\n'
         '/engage — пост для обсуждения\n'
         '/post <текст> — опубликовать свой текст\n'
-        '/schedule 15:00 news — запланировать пост\n'
+        '/schedule — запланировать пост\n'
         '/scheduled — список запланированного\n'
         '/cancel <id> — отменить\n'
         '/help — все команды'
@@ -106,7 +125,9 @@ async def help_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         '/engage — вовлекающий пост для обсуждения\n'
         '/post <текст> — опубликовать свой текст в канал\n'
         '/status — статус бота\n'
-        '/schedule ЧЧ:ММ <тип> — запланировать пост\n'
+        '/schedule <время> <тип> — запланировать пост\n'
+        '   Примеры: /schedule 15:00 news\n'
+        '            /schedule 18.04 10:30 tool\n'
         '/scheduled — список запланированных постов\n'
         '/cancel <id> — отменить запланированный пост\n'
         '/help — это сообщение\n\n'
@@ -258,8 +279,12 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
         context.user_data['pending_schedule_type'] = post_type
         context.user_data['awaiting_schedule_time'] = True
         await query.edit_message_text(
-            '🕐 Напиши время в формате ЧЧ:ММ (например, 15:00)\n'
-            'Или отправь /cancel для отмены.'
+            '🕐 Напиши дату и время.\n\n'
+            'Форматы:\n'
+            '• 15:00 — сегодня\n'
+            '• 18.04 10:30 — 18 апреля в 10:30\n'
+            '• 5.6 09:00 — 5 июня в 9 утра\n\n'
+            'Или отправь /cancel'
         )
         return
 
@@ -297,29 +322,23 @@ async def schedule_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     args = context.args
     if len(args) < 2:
         await update.message.reply_text(
-            '❌ Формат: /schedule ЧЧ:ММ <тип>\n\n'
+            '❌ Формат: /schedule <время> <тип>\n\n'
             'Примеры:\n'
-            '/schedule 15:00 news — новость в 15:00\n'
-            '/schedule 10:30 tool — обзор инструмента\n'
-            '/schedule 18:00 engage — пост для обсуждения\n'
-            '/schedule 12:00 Привет мир! — свой текст'
+            '/schedule 15:00 news — сегодня в 15:00\n'
+            '/schedule 18.04 10:30 tool — 18 апреля\n'
+            '/schedule 5.6 09:00 engage — 5 июня\n'
+            '/schedule 15:00 Привет мир! — свой текст сегодня'
         )
         return
 
-    time_str = args[0]
-    if ':' not in time_str:
-        await update.message.reply_text('❌ Укажи время в формате ЧЧ:ММ')
+    parsed = parse_datetime_input(args[0])
+    if not parsed:
+        await update.message.reply_text(
+            '❌ Формат: 15:00 или 18.04 10:30'
+        )
         return
 
-    hour_str, minute_str = time_str.split(':')
-    if not (hour_str.isdigit() and minute_str.isdigit()):
-        await update.message.reply_text('❌ ЧЧ и ММ должны быть числами')
-        return
-
-    hour, minute = int(hour_str), int(minute_str)
-    if not (0 <= hour <= 23 and 0 <= minute <= 59):
-        await update.message.reply_text('❌ Время должно быть от 00:00 до 23:59')
-        return
+    day, month, hour, minute = parsed
 
     post_type = args[1]
     valid_types = {'news', 'tool', 'engage'}
@@ -329,13 +348,13 @@ async def schedule_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         post_type = 'custom'
         text = ' '.join(args[1:])
 
-    post_id = scheduler.add(hour, minute, post_type, text)
+    post_id = scheduler.add(hour, minute, post_type, text, day, month)
 
-    type_names = {'news': 'новость', 'tool': 'обзор инструмента', 'engage': 'пост для обсуждения', 'custom': 'текст'}
+    date_str = f'{day:02d}.{month:02d}' if day or month else 'сегодня'
     await update.message.reply_text(
         f'✅ Запланировано!\n'
-        f'🕐 {hour:02d}:{minute:02d}\n'
-        f'📋 {type_names.get(post_type, post_type)}\n'
+        f'📅 {date_str} в {hour:02d}:{minute:02d}\n'
+        f'📋 {TYPE_NAMES.get(post_type, post_type)}\n'
         f'🆔 ID: {post_id}'
     )
 
@@ -349,12 +368,14 @@ async def scheduled_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text('📭 Нет запланированных постов.')
         return
 
-    type_names = {'news': 'новость', 'tool': 'инструмент', 'engage': 'обсуждение', 'custom': 'текст'}
     lines = ['📋 Запланированные посты:\n']
     for p in posts:
-        ptype = type_names.get(p['type'], p['type'])
+        ptype = TYPE_NAMES.get(p['type'], p['type'])
+        day = p.get('day')
+        month = p.get('month')
+        date_str = f'{day:02d}.{month:02d} ' if day and month else ''
         extra = f' — {p["text"][:40]}' if p.get('text') else ''
-        lines.append(f'• {p["hour"]:02d}:{p["minute"]:02d} ({ptype}){extra}  /{p["id"]}')
+        lines.append(f'• {date_str}{p["hour"]:02d}:{p["minute"]:02d} ({ptype}){extra}  /{p["id"]}')
     await update.message.reply_text('\n'.join(lines))
 
 
@@ -380,30 +401,28 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     text = update.message.text
 
     if context.user_data.get('awaiting_schedule_time'):
-        match = re.match(r'^(\d{1,2}):(\d{2})$', text.strip())
-        if not match:
+        parsed = parse_datetime_input(text)
+        if not parsed:
             await update.message.reply_text(
-                '❌ Напиши время в формате ЧЧ:ММ, например 15:00\n'
+                '❌ Напиши дату и время в формате:\n'
+                '• 15:00 — сегодня\n'
+                '• 18.04 10:30 — с датой\n'
                 'Или отправь /cancel'
             )
             return
 
-        hour, minute = int(match.group(1)), int(match.group(2))
-        if not (0 <= hour <= 23 and 0 <= minute <= 59):
-            await update.message.reply_text('❌ Время должно быть от 00:00 до 23:59')
-            return
-
+        day, month, hour, minute = parsed
         post_type = context.user_data.get('pending_schedule_type', 'custom')
         text_override = None
         if post_type == 'custom':
             text_override = context.user_data.get('pending_post')
 
-        post_id = scheduler.add(hour, minute, post_type, text_override)
+        post_id = scheduler.add(hour, minute, post_type, text_override, day, month)
 
-        type_names = {'news': 'новость', 'tool': 'обзор инструмента', 'engage': 'пост для обсуждения', 'custom': 'текст'}
+        date_str = f'{day:02d}.{month:02d} ' if day or month else ''
         await update.message.reply_text(
-            f'✅ Запланировано на {hour:02d}:{minute:02d}!\n'
-            f'📋 {type_names.get(post_type, post_type)}\n'
+            f'✅ Запланировано на {date_str}{hour:02d}:{minute:02d}!\n'
+            f'📋 {TYPE_NAMES.get(post_type, post_type)}\n'
             f'🆔 ID: {post_id}'
         )
 

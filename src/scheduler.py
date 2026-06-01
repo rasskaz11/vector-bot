@@ -35,7 +35,7 @@ class Scheduler:
         except Exception as e:
             logger.error(f'Failed to save schedule: {e}')
 
-    def add(self, hour, minute, post_type, text=None):
+    def add(self, hour, minute, post_type, text=None, day=None, month=None):
         with self._lock:
             post = {
                 'id': str(int(time.time() * 1000)),
@@ -44,8 +44,16 @@ class Scheduler:
                 'type': post_type,
                 'text': text,
             }
+            if day is not None and month is not None:
+                post['day'] = day
+                post['month'] = month
             self.posts.append(post)
-            self.posts.sort(key=lambda p: (p['hour'], p['minute']))
+            self.posts.sort(key=lambda p: (
+                p.get('month', 99),
+                p.get('day', 99),
+                p['hour'],
+                p['minute'],
+            ))
             self._save()
         return post['id']
 
@@ -73,13 +81,33 @@ class Scheduler:
     def stop(self):
         self._running = False
 
+    def _is_due(self, post, now):
+        post_hour = post['hour']
+        post_min = post['minute']
+        post_day = post.get('day')
+        post_month = post.get('month')
+
+        if post_month is not None and post_day is not None:
+            if post_month != now.tm_mon or post_day != now.tm_mday:
+                return False
+
+        post_total = post_hour * 60 + post_min
+        now_total = now.tm_hour * 60 + now.tm_min
+        return post_total <= now_total
+
     def _run(self):
+        previous_check = None
         while self._running:
             now = time.localtime()
             current_minutes = now.tm_hour * 60 + now.tm_min
+
+            if previous_check == current_minutes:
+                time.sleep(30)
+                continue
+            previous_check = current_minutes
+
             with self._lock:
-                due = [p for p in self.posts
-                       if p['hour'] * 60 + p['minute'] <= current_minutes]
+                due = [p for p in self.posts if self._is_due(p, now)]
                 for post in due:
                     self.posts.remove(post)
                 if due:
