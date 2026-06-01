@@ -11,6 +11,7 @@
 3. **Groq API** — зарегистрируйся на console.groq.com → API Keys → Create API Key (бесплатно, без карты)
 4. **Pexels API** — зарегистрируйся на pexels.com/api → получи API Key (бесплатно, для картинок к постам)
 5. **GitHub** — создай аккаунт на github.com если нет
+6. **Telegram ID** — напиши @userinfobot → получи свой числовой ID → добавь в GitHub Secrets
 
 ### 2. Добавить бота в канал
 
@@ -38,10 +39,33 @@ git push -u origin main
 | `CHANNEL_ID` | `@the_vector_ai` |
 | `GROQ_API_KEY` | ключ от console.groq.com |
 | `PEXELS_API_KEY` | ключ от pexels.com/api |
+| `ADMIN_TELEGRAM_ID` | твой числовой ID от @userinfobot |
 
 ### 5. Проверка
 
 В GitHub Actions вручную запусти любой workflow (Morning/Afternoon/Evening) — пост должен уйти в канал.
+
+## Интерактивный бот
+
+Можно писать боту в ЛС и он опубликует пост в канал.
+
+**Команды:**
+- `/news` — пост из свежих новостей AI
+- `/tool` — обзор AI-инструмента
+- `/engage` — пост для обсуждения
+- `/post <текст>` — опубликовать свой текст
+- Просто отправь текст — бот предложит опубликовать
+
+**Запуск:**
+
+Локально (компьютер должен быть включён):
+```bash
+pip install -r requirements.txt
+python bot.py
+```
+
+Или через GitHub Actions (максимум 6ч):
+- Открой Actions → Run Bot → Run workflow
 
 ## Расписание (МСК)
 
