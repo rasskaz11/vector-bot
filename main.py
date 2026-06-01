@@ -34,7 +34,7 @@ def main():
         return
 
     if args.type == 'marathon':
-        _marathon(poster, config)
+        _marathon(poster, config, args.index)
         return
 
     if args.type == 'morning':
@@ -150,18 +150,20 @@ def _starter_posts():
     ]
 
 
-def _marathon(poster, config):
+def _marathon(poster, config, start_index=0):
     posts = _starter_posts()
+    total = len(posts)
 
-    for i, (text, image_tag) in enumerate(posts):
-        if i > 0:
+    for i in range(start_index, total):
+        if i > start_index:
             print(f'⏳ Жду 2 часа перед постом {i+1}...')
             time.sleep(7200)
-        print(f'📝 Пост {i+1}/{len(posts)}...')
+        text, image_tag = posts[i]
+        print(f'📝 Пост {i+1}/{total}...')
         poster.send(text, image_tag)
         print(f'✅ Пост {i+1} отправлен')
 
-    print('🎉 Все посты опубликованы!')
+    print(f'🎉 Готово! Опубликовано постов: {total - start_index}')
 
 
 if __name__ == '__main__':

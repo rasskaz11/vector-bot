@@ -2,12 +2,23 @@ name: Marathon (6 posts every 2h)
 
 on:
   workflow_dispatch:
+    inputs:
+      start_index:
+        description: 'Start from post index (0-5)'
+        required: true
+        default: '0'
+        type: choice
+        options:
+          - '0'
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
 
 jobs:
-  part1:
+  run:
     runs-on: ubuntu-latest
-    outputs:
-      status: ${{ steps.run.outcome }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,9 +26,8 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: pip install -r requirements.txt
-      - name: Post 1-3
-        id: run
-        run: python main.py --type marathon
+      - name: Run marathon
+        run: python main.py --type marathon --index ${{ inputs.start_index }}
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}
