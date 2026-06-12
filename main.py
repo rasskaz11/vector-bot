@@ -14,7 +14,7 @@ from src.config import Config
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--type', required=True,
-                        choices=['morning', 'afternoon', 'evening', 'prompt', 'intro', 'starter', 'marathon'])
+                        choices=['morning', 'afternoon', 'evening', 'prompt', 'fact', 'myth', 'intro', 'starter', 'marathon'])
     parser.add_argument('--index', type=int, default=0)
     args = parser.parse_args()
 
@@ -62,7 +62,17 @@ def main():
 
     elif args.type == 'evening':
         engine = ContentEngine(config)
-        post, image_tag = engine.generate_engagement_post()
+        post, image_tag = engine.generate_fact_post()
+        poster.send(post, image_tag)
+
+    elif args.type == 'fact':
+        engine = ContentEngine(config)
+        post, image_tag = engine.generate_fact_post()
+        poster.send(post, image_tag)
+
+    elif args.type == 'myth':
+        engine = ContentEngine(config)
+        post, image_tag = engine.generate_myth_post()
         poster.send(post, image_tag)
 
 

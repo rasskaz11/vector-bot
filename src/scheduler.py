@@ -11,9 +11,9 @@ logger = logging.getLogger(__name__)
 SCHEDULE_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'scheduled_posts.json')
 MARATHON_CONFIG_FILE = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data', 'marathon_config.json')
 
-MARATHON_TYPES = ['prompt', 'news', 'tool', 'fact', 'story', 'myth', 'engage']
+MARATHON_TYPES = ['prompt', 'news', 'tool', 'fact', 'myth']
 PRIORITY_TYPES = ['prompt', 'news']
-FILLER_TYPES = ['tool', 'fact', 'story', 'myth', 'engage']
+FILLER_TYPES = ['tool', 'fact', 'myth']
 
 
 class Scheduler:
@@ -234,14 +234,8 @@ class Scheduler:
         elif post_type == 'tool':
             content, image_tag = self._engine.generate_tool_review()
             self.poster.send(content, image_tag)
-        elif post_type == 'engage':
-            content, image_tag = self._engine.generate_engagement_post()
-            self.poster.send(content, image_tag)
         elif post_type == 'fact':
             content, image_tag = self._engine.generate_fact_post()
-            self.poster.send(content, image_tag)
-        elif post_type == 'story':
-            content, image_tag = self._engine.generate_story_post()
             self.poster.send(content, image_tag)
         elif post_type == 'prompt':
             content, image_tag = self._engine.generate_prompt_post()

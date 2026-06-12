@@ -1,4 +1,4 @@
-name: Evening Post (20:00 MSK)
+name: Evening Post (20:00 MSK) — Fact
 
 on:
   schedule:
@@ -16,7 +16,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
       - name: Generate and post
-        run: python main.py --type evening
+        run: python main.py --type fact
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHANNEL_ID: ${{ secrets.CHANNEL_ID }}

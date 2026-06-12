@@ -93,85 +93,20 @@ class TelegramPoster:
                     time.sleep(2)
         return self._send_long_post(text, image_url)
 
-    def _send_long_post(self, text, image_url):
-        caption = text[:300] + '...' if len(text) > 300 else text
-        hashtag_line = ''
-        for line in text.split('\n'):
-            if line.strip().startswith('#'):
-                hashtag_line = line.strip()
-                break
-        if hashtag_line:
-            caption = caption.rsplit('\n\n', 1)[0] if '\n\n' in caption else caption
-
-        photo_url = f'{self.api_url}/sendPhoto'
-        photo_payload = {
-            'chat_id': self.channel_id,
-            'photo': image_url,
-            'caption': caption,
-            'parse_mode': 'HTML',
-        }
-        try:
-            resp = requests.post(photo_url, json=photo_payload, timeout=20)
-            if resp.status_code == 429:
-                time.sleep(resp.json().get('parameters', {}).get('retry_after', 5))
-            else:
-                resp.raise_for_status()
-        except Exception:
-            return self._send_text(text)
-
-        remaining = text
-        if caption.endswith('...'):
-            remaining = text[len(caption) - 3:]
-        elif caption in text:
-            remaining = text[len(caption):].strip()
-            if not remaining:
-                return True
-
-        url = f'{self.api_url}/sendMessage'
-        payload = {
-            'chat_id': self.channel_id,
-            'text': remaining,
-            'parse_mode': 'HTML',
-        }
-        for attempt in range(3):
-            try:
-                resp = requests.post(url, json=payload, timeout=10)
-                if resp.status_code == 429:
-                    retry_after = resp.json().get('parameters', {}).get('retry_after', 5)
-                    time.sleep(retry_after)
-                    continue
-                resp.raise_for_status()
-                return True
-            except Exception as e:
-                print(f'Error sending remaining text (attempt {attempt+1}): {e}')
-                if attempt < 2:
-                    time.sleep(2)
-        return False
-
-    def _ensure_hashtag_format(self, text):
-        lines = text.split('\n')
-        result = []
-        for i, line in enumerate(lines):
-            if line.strip().startswith('#') and i > 0 and lines[i-1].strip() != '':
-                result.append('')
-            result.append(line)
-        return '\n'.join(result)
-
     def send(self, text, image_query=None):
         if not text:
             return False
         text = self._format(text)
-        text = self._ensure_hashtag_format(text)
         if image_query:
             image_url = image_query if image_query.startswith('http') else self._fetch_image(image_query)
             if image_url:
-                if len(text) <= 1000:
+                if len(text) <= 900:
                     return self._send_with_image(text, image_url)
-                return self._send_long_post(text, image_url)
         return self._send_text(text)
 
     def _format(self, text):
         text = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', text)
         text = re.sub(r'\*(.+?)\*', r'<i>\1</i>', text)
         text = re.sub(r'__(.+?)__', r'<u>\1</u>', text)
+        text = text.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         return text
