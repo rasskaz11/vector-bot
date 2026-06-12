@@ -73,6 +73,61 @@ IMAGE_QUERIES = [
     'human robot collaboration',
     'edge computing iot',
     'AI customer service chatbot',
+    'AI meeting assistant',
+    'email marketing automation',
+    'AI photography editing',
+    'social media analytics',
+    'AI sports analytics',
+    'document scanning ocr',
+    'AI HR recruiting',
+    'inventory management robot',
+    'AI book writing',
+    'video surveillance analytics',
+    'AI email writing',
+    'AI data visualization',
+    'music production studio',
+    'real estate virtual tour',
+    'AI language learning',
+    'AI interior design',
+    'seo tools technology',
+    'AI resume builder',
+    'AI contract analysis',
+    'supply chain robot',
+    'AI sentiment analysis',
+    'AI personal assistant',
+    'AI fitness tracking',
+    'AI stock market analysis',
+    'AI interview practice',
+    'website builder AI',
+    'AI flight price prediction',
+    'AI recipe generator',
+    'smart home automation',
+    'AI job search',
+    'AI presentation designer',
+    'AI meme generator',
+    'AI dream interpretation',
+    'AI joke generator',
+    'AI logo maker',
+    'AI video game design',
+    'AI news summarization',
+    'AI document generator',
+    'AI image upscaler',
+    'AI background remover',
+    'AI color palette generator',
+    'AI font pairing',
+    'AI user testing',
+    'AI form builder',
+    'AI chatbot customer service',
+    'AI speech to text',
+    'AI text to speech',
+    'AI noise removal',
+    'AI video subtitles',
+    'AI audio transcription',
+    'AI meeting notes',
+    'AI project management',
+    'AI social media scheduler',
+    'AI website chatbot',
+    'AI knowledge base',
 ]
 
 STYLE_RULES = (
@@ -84,7 +139,9 @@ STYLE_RULES = (
     '5. В конце — открытый вопрос, на который хочется ответить\n'
     '6. Хештеги только через пустую строку после текста. Пример:\n'
     '   ...твоё мнение?\n\n'
-    '   #AI #тема'
+    '   #AI #тема\n'
+    '7. Каждый раз меняй структуру: сегодня список, завтра вопрос-ответ, '
+    'послезавтра личный опыт. Не повторяй формат предыдущих постов'
 )
 
 FALLBACK_PROMPT_HOOKS = {
@@ -135,21 +192,25 @@ class ContentEngine:
             json.dump(data, f, ensure_ascii=False, indent=2)
 
     def _img(self, post_context=''):
+        used = self._load_json(self.images_file)
+
         if post_context and self.config.groq_api_key:
             try:
                 prompt = (
                     'Ты — помощник для подбора поисковых запросов к картинкам на Pexels.\n'
                     'Напиши ОДИН короткий запрос на английском (3-6 слов) для поиска '
                     'изображения, которое идеально подойдёт к этому посту.\n'
+                    'Не повторяй запросы, которые уже использовались.\n'
                     'Только запрос, без кавычек, точек и лишнего текста.'
                 )
                 query = self._call_groq(prompt, post_context, max_tokens=50, temperature=0.7)
-                if query and len(query) < 100:
-                    return query.strip()
+                if query and len(query) < 100 and query not in used:
+                    used.append(query)
+                    self._save_json(self.images_file, used)
+                    return query
             except Exception:
                 pass
 
-        used = self._load_json(self.images_file)
         available = [q for q in IMAGE_QUERIES if q not in used]
         if not available:
             used.clear()
