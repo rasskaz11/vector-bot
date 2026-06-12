@@ -1,7 +1,13 @@
 name: Run Bot (6h max)
 
 on:
+  schedule:
+    - cron: '0 */5 * * *'
   workflow_dispatch:
+
+concurrency:
+  group: bot-run
+  cancel-in-progress: true
 
 jobs:
   bot:
