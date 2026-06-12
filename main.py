@@ -14,7 +14,7 @@ from src.config import Config
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--type', required=True,
-                        choices=['morning', 'afternoon', 'evening', 'intro', 'starter', 'marathon'])
+                        choices=['morning', 'afternoon', 'evening', 'prompt', 'intro', 'starter', 'marathon'])
     parser.add_argument('--index', type=int, default=0)
     args = parser.parse_args()
 
@@ -53,6 +53,11 @@ def main():
     elif args.type == 'afternoon':
         engine = ContentEngine(config)
         post, image_tag = engine.generate_tool_review()
+        poster.send(post, image_tag)
+
+    elif args.type == 'prompt':
+        engine = ContentEngine(config)
+        post, image_tag = engine.generate_prompt_post()
         poster.send(post, image_tag)
 
     elif args.type == 'evening':

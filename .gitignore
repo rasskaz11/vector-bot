@@ -2,3 +2,6 @@
 __pycache__/
 *.pyc
 data/scheduled_posts.json
+data/used_*.json
+data/marathon_config.json
+tiktok_slides/
