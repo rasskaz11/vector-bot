@@ -148,10 +148,20 @@ class TelegramPoster:
                     time.sleep(2)
         return False
 
+    def _ensure_hashtag_format(self, text):
+        lines = text.split('\n')
+        result = []
+        for i, line in enumerate(lines):
+            if line.strip().startswith('#') and i > 0 and lines[i-1].strip() != '':
+                result.append('')
+            result.append(line)
+        return '\n'.join(result)
+
     def send(self, text, image_query=None):
         if not text:
             return False
         text = self._format(text)
+        text = self._ensure_hashtag_format(text)
         if image_query:
             image_url = image_query if image_query.startswith('http') else self._fetch_image(image_query)
             if image_url:
