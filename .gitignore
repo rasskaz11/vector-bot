@@ -1,7 +1,10 @@
 .env
 __pycache__/
 *.pyc
+.photo_cache/
 data/scheduled_posts.json
 data/used_*.json
 data/marathon_config.json
+data/user_prompts.json
 tiktok_slides/
+previous/
